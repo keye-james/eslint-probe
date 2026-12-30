@@ -1,0 +1,31 @@
+name: ESLint version probe
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        eslint-version: ["8.57.1", "8.56.0", "8.55.0", "8.55.3", "8.54.0", "8.50.0", "8.47.0", "8.35.1", "8.25.0", "8.0.0"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install ESLint version ${{ matrix.eslint-version }}
+        run: |
+          echo "--- Running with Node $(node --version) ---"
+          npm install -g eslint@${{ matrix.eslint-version }}
+      - name: Run ESLint on clean source
+        id: lint
+        continue-on-error: true
+        run: eslint --config .eslintrc.json "src/main.js"
+      - name: Report result
+        run: echo "ESLint=${{ matrix.eslint-version }} node=$(node --version) exit-code=${{ job.status }}"
